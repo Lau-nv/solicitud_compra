@@ -15,7 +15,6 @@ function prepararHojaSolicitudes_() {
 }
 
 function generarIdSol_() {
-  const ss   = SpreadsheetApp.getActive();
   const sh   = prepararHojaSolicitudes_();
   const last = sh.getLastRow();
   const num  = String(last).padStart(4, '0');
@@ -37,7 +36,6 @@ function crearSolicitudDesdeReq(token, datos) {
       categoria, proveedor, precioEstimado, observaciones
     } = datos;
 
-    if (!idReq)     return { ok: false, mensaje: 'ID de requerimiento requerido.' };
     if (!producto)  return { ok: false, mensaje: 'El producto es obligatorio.' };
     if (!categoria) return { ok: false, mensaje: 'La categoría es obligatoria.' };
 
@@ -236,7 +234,7 @@ function _notificarResolucionSolicitud_(emailSol, idSol, producto, decision, obs
  */
 function getSolicitudesAprobadas(token) {
   const sesion = validarSesion(token);
-  if (!sesion || !['admin', 'gerencia', 'solicitante'].includes(sesion.rol))
+  if (!sesion || !['admin', 'solicitante'].includes(sesion.rol))
     return { ok: false, mensaje: 'Sin permisos.' };
 
   const ss = SpreadsheetApp.getActive();

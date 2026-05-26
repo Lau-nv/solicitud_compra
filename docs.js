@@ -218,7 +218,7 @@ function reemplazarCamposEnDocumento_(body, datosMapping) {
  */
 function verificarProveedor(token, nombre) {
   const sesion = validarSesion(token);
-  if (!sesion || !['admin', 'gerencia', 'solicitante'].includes(sesion.rol))
+  if (!sesion || !['admin', 'solicitante'].includes(sesion.rol))
     return { ok: false, mensaje: 'Sin permisos.' };
 
   if (!nombre || !nombre.trim())
@@ -254,7 +254,7 @@ function verificarProveedor(token, nombre) {
 function crearProveedor(token, datos) {
   try {
     const sesion = validarSesion(token);
-    if (!sesion || !['admin', 'gerencia', 'solicitante'].includes(sesion.rol))
+    if (!sesion || !['admin', 'solicitante'].includes(sesion.rol))
       return { ok: false, mensaje: 'Sin permisos.' };
 
     const { razonSocial, cuit, condicionIVA, direccion, localidad, provincia } = datos;
@@ -307,7 +307,7 @@ function crearProveedor(token, datos) {
 function generarOCdesdeSolicitud(token, idSol, datosProveedorOverride) {
   try {
     const sesion = validarSesion(token);
-    if (!sesion || !['admin', 'gerencia', 'solicitante'].includes(sesion.rol))
+    if (!sesion || !['admin', 'solicitante'].includes(sesion.rol))
       return { ok: false, mensaje: 'Sin permisos.' };
 
     const ss = SpreadsheetApp.getActive();
