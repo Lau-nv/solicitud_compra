@@ -10,6 +10,9 @@ const HOJA_PROVEEDORES    = "ListadoProveedores";
 // ID de la plantilla de Orden de Compra en Google Docs
 const PLANTILLA_OC_ID = "1dQI3XAPaiB2aoEIgjZfPKklFhQGGqcO_i-hutrQJSpw";
 
+// ScriptProperty key para el contador correlativo de OC
+const PROP_ULTIMO_NUM_OC = 'ultimoNumOC';
+
 const HEADERS_BASE = [
   "Marca temporal",
   "Dirección de correo electrónico del solicitante",

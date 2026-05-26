@@ -663,13 +663,13 @@
               <table class="mobile-cards">
                 <thead>
                   <tr>
-                    <th>ID</th>
+                    <th>N° OC</th>
+                    <th>ID Sol.</th>
                     <th>Fecha aprob.</th>
                     <th>Solicitante</th>
                     <th>Producto</th>
                     <th>Proveedor</th>
                     <th>Precio est.</th>
-                    <th>OC</th>
                     <th>Acciones</th>
                   </tr>
                 </thead>
@@ -1063,12 +1063,6 @@ var ROLE_CONFIG = {
     label: 'Administrador', color: '#333333',
     modules: [
       {
-        id: 'gestion', icon: '⚙️', label: 'Gestión',
-        items: [
-          { id: 'usuarios', icon: '👥', label: 'Gestionar usuarios', desc: 'Alta, baja y modificación de usuarios' }
-        ]
-      },
-      {
         id: 'compras', icon: '🛒', label: 'Compras',
         items: [
           { id: 'nueva-solicitud', icon: '✚', label: 'Nueva solicitud', desc: 'Crear una solicitud de compra directamente' },
@@ -1078,6 +1072,12 @@ var ROLE_CONFIG = {
           { id: 'generar-oc', icon: '📄', label: 'Generar OC', desc: 'Generar órdenes de compra de solicitudes aprobadas' },
           { id: 'proximamente', icon: '🏢', label: 'Proveedores', desc: 'Maestro de proveedores', pronto: true },
           { id: 'proximamente', icon: '📦', label: 'Catálogo de productos', desc: 'Productos y servicios habituales', pronto: true }
+        ]
+      },
+      {
+        id: 'ajustes', icon: '⚙️', label: 'Ajustes',
+        items: [
+          { id: 'usuarios', icon: '👥', label: 'Gestionar usuarios', desc: 'Alta, baja y modificación de usuarios' }
         ]
       }
     ]
@@ -1877,21 +1877,21 @@ function cargarSolicitudesAprobadas() {
       }
       tbody.innerHTML = res.solicitudes.map(function(s) {
         var precio  = s.precio ? '$ ' + parseFloat(s.precio).toLocaleString('es-AR') : '—';
-        var ocCell  = s.ocUrl
-          ? '<a href="' + s.ocUrl + '" target="_blank" class="btn btn-secondary" style="padding:5px 12px;font-size:12px;text-decoration:none;">📄 Ver OC</a>'
-          : '—';
+        var numOcCell = s.ocNum
+          ? '<a href="' + s.ocUrl + '" target="_blank" style="font-weight:700;color:#023E8A;font-size:13px;text-decoration:none;">' + s.ocNum + ' 📄</a>'
+          : '<span style="color:#CBD5E0;">—</span>';
         var provEsc = (s.proveedor || '').replace(/"/g, '&quot;');
         var btnGen  = '<button class="btn btn-primary" style="padding:5px 12px;font-size:12px;" ' +
                       'data-prov="' + provEsc + '" onclick="generarOC(\'' + s.id + '\', this)">' +
                       (s.ocUrl ? '↻ Regenerar' : '✚ Generar OC') + '</button>';
         return '<tr>' +
-          '<td data-label="ID" style="font-size:11px;color:#718096;white-space:nowrap;">' + s.id + '</td>' +
+          '<td data-label="N° OC">' + numOcCell + '</td>' +
+          '<td data-label="ID Sol." style="font-size:11px;color:#718096;white-space:nowrap;">' + s.id + '</td>' +
           '<td data-label="Fecha aprob." style="font-size:12px;white-space:nowrap;">' + (s.fechaRes || '—') + '</td>' +
           '<td data-label="Solicitante" style="font-weight:600;">' + s.solicitante + '</td>' +
           '<td data-label="Producto" style="font-weight:600;">' + s.producto + '</td>' +
           '<td data-label="Proveedor" style="font-size:13px;">' + (s.proveedor || '—') + '</td>' +
           '<td data-label="Precio est." style="font-size:13px;">' + precio + '</td>' +
-          '<td data-label="OC">' + ocCell + '</td>' +
           '<td data-label="Acciones">' + btnGen + '</td>' +
         '</tr>';
       }).join('');

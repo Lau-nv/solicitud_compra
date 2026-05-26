@@ -301,6 +301,14 @@ function crearProveedor(token, datos) {
   }
 }
 
+function generarNumeroOC_() {
+  const props  = PropertiesService.getScriptProperties();
+  const ultimo = parseInt(props.getProperty(PROP_ULTIMO_NUM_OC) || '0', 10);
+  const nuevo  = ultimo + 1;
+  props.setProperty(PROP_ULTIMO_NUM_OC, String(nuevo));
+  return 'OC-' + String(nuevo).padStart(4, '0');
+}
+
 /**
  * Genera una OC a partir de una solicitud aprobada del nuevo flujo
  */
@@ -388,8 +396,9 @@ function generarOCdesdeSolicitud(token, idSol, datosProveedorOverride) {
       mapping['Cantidad' + i] = ''; mapping['pcioU' + i] = ''; mapping['subtotal' + i] = '';
     }
 
+    const numOC    = generarNumeroOC_();
     const plantilla = DriveApp.getFileById(PLANTILLA_OC_ID);
-    const nombreOC  = 'OC-' + idSol + '-' + producto.substring(0, 30).replace(/[\/\\:*?"<>|]/g, '');
+    const nombreOC  = numOC + ' — ' + (datProv.razonSocial || proveedor).substring(0, 40).replace(/[\/\\:*?"<>|]/g, '');
     const copia     = plantilla.makeCopy(nombreOC);
     copia.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
 
@@ -400,7 +409,16 @@ function generarOCdesdeSolicitud(token, idSol, datosProveedorOverride) {
 
     const urlOC = copia.getUrl();
 
-    // Guardar URL en columna OC_URL (la agrega si no existe)
+    // Guardar OC_NUM (agrega columna si no existe)
+    let idxOcNum = headers.indexOf('OC_NUM');
+    if (idxOcNum === -1) {
+      idxOcNum = headers.length;
+      sh.getRange(1, idxOcNum + 1).setValue('OC_NUM');
+      headers.push('OC_NUM');
+    }
+    sh.getRange(solFila, idxOcNum + 1).setValue(numOC);
+
+    // Guardar OC_URL (agrega columna si no existe)
     let idxOcUrl = headers.indexOf('OC_URL');
     if (idxOcUrl === -1) {
       idxOcUrl = headers.length;
@@ -408,7 +426,7 @@ function generarOCdesdeSolicitud(token, idSol, datosProveedorOverride) {
     }
     sh.getRange(solFila, idxOcUrl + 1).setValue(urlOC);
 
-    return { ok: true, url: urlOC, nombre: nombreOC };
+    return { ok: true, url: urlOC, nombre: nombreOC, numOC: numOC };
 
   } catch (e) {
     Logger.log('Error generarOCdesdeSolicitud: ' + e.toString());

@@ -245,6 +245,7 @@ function getSolicitudesAprobadas(token) {
   const headers = datos[0];
   const idxEstado = headers.indexOf('Estado');
   const idxOcUrl  = headers.indexOf('OC_URL');
+  const idxOcNum  = headers.indexOf('OC_NUM');
 
   const sols = datos.slice(1)
     .filter(row => (row[idxEstado] || '').toString() === 'Aprobada')
@@ -262,6 +263,7 @@ function getSolicitudesAprobadas(token) {
       proveedor:   String(row[headers.indexOf('Proveedor')]         || ''),
       precio:      String(row[headers.indexOf('Precio_Estimado')]   || ''),
       fechaRes:    row[headers.indexOf('Fecha_Resolucion')] ? formatFecha_(row[headers.indexOf('Fecha_Resolucion')]) : '',
+      ocNum:       idxOcNum !== -1 ? String(row[idxOcNum] || '') : '',
       ocUrl:       idxOcUrl !== -1 ? String(row[idxOcUrl] || '') : ''
     }))
     .reverse();
