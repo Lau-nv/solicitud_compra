@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Solicitud de Compra — Equimedica</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', Arial, sans-serif;
+      background: #EEF2F7;
+      color: #1B2A3B;
+      min-height: 100vh;
+    }
+
+    /* Header */
+    .header {
+      background: linear-gradient(135deg, #0077B6 0%, #023E8A 100%);
+      padding: 20px 32px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      box-shadow: 0 2px 8px rgba(0,0,0,.18);
+    }
+    .header-icon {
+      width: 44px; height: 44px;
+      background: rgba(255,255,255,.2);
+      border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 22px;
+    }
+    .header h1 { color: #fff; font-size: 20px; font-weight: 700; letter-spacing: .3px; }
+    .header p  { color: rgba(255,255,255,.75); font-size: 13px; margin-top: 2px; }
+
+    /* Contenedor */
+    .container { max-width: 820px; margin: 28px auto; padding: 0 16px 48px; }
+
+    /* Cards */
+    .card {
+      background: #fff;
+      border-radius: 12px;
+      box-shadow: 0 2px 8px rgba(0,0,0,.08);
+      margin-bottom: 20px;
+      overflow: hidden;
+    }
+    .card-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 14px 20px;
+      background: #F7FAFC;
+      border-bottom: 1px solid #E8EDF2;
+    }
+    .card-header-icon {
+      width: 32px; height: 32px;
+      border-radius: 8px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 16px;
+    }
+    .icon-blue  { background: #E0F0FF; }
+    .icon-teal  { background: #E0F7F4; }
+    .icon-purple{ background: #F0EBFF; }
+    .card-header h2 { font-size: 15px; font-weight: 700; color: #1B2A3B; }
+    .card-body { padding: 20px; }
+
+    /* Grid */
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; }
+    @media (max-width: 580px) {
+      .grid-2, .grid-3 { grid-template-columns: 1fr; }
+    }
+
+    /* Campos */
+    .field { display: flex; flex-direction: column; gap: 5px; }
+    label { font-size: 12px; font-weight: 700; color: #4A5568; letter-spacing: .3px; text-transform: uppercase; }
+    .required::after { content: ' *'; color: #E53E3E; }
+
+    input, select, textarea {
+      padding: 9px 12px;
+      border: 1.5px solid #CBD5E0;
+      border-radius: 8px;
+      font-size: 14px;
+      color: #1B2A3B;
+      background: #fff;
+      transition: border-color .2s, box-shadow .2s;
+      width: 100%;
+    }
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: #0077B6;
+      box-shadow: 0 0 0 3px rgba(0,119,182,.12);
+    }
+    input[readonly], select[disabled] {
+      background: #F7FAFC;
+      color: #718096;
+      cursor: default;
+      border-color: #E2E8F0;
+    }
+    textarea { resize: vertical; min-height: 72px; }
+
+    select { appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath fill='%234A5568' d='M1 1l5 5 5-5'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 12px center; padding-right: 36px; }
+
+    /* Hint debajo del campo */
+    .field-hint { font-size: 11px; color: #A0AEC0; margin-top: 2px; }
+
+    /* Tabla de productos */
+    .productos-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .productos-bar span { font-size: 13px; color: #718096; }
+
+    .table-wrap { overflow-x: auto; border-radius: 8px; border: 1.5px solid #E2E8F0; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; min-width: 540px; }
+
+    thead th {
+      padding: 10px 10px;
+      background: #F7FAFC;
+      border-bottom: 1.5px solid #E2E8F0;
+      text-align: left;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .4px;
+      color: #4A5568;
+      white-space: nowrap;
+    }
+    tbody tr { transition: background .1s; }
+    tbody tr:hover { background: #FAFBFC; }
+    tbody td { padding: 8px 8px; border-bottom: 1px solid #F0F4F8; vertical-align: middle; }
+    tbody tr:last-child td { border-bottom: none; }
+
+    tbody td input, tbody td select {
+      padding: 7px 10px;
+      font-size: 13px;
+      border-radius: 6px;
+    }
+    .col-num  { width: 40px; text-align: center; color: #A0AEC0; font-size: 12px; }
+    .col-desc { min-width: 200px; }
+    .col-cod  { min-width: 90px; }
+    .col-cant { min-width: 80px; }
+    .col-precio { min-width: 110px; }
+    .col-del  { width: 40px; text-align: center; }
+
+    .btn-del {
+      background: none; border: none; cursor: pointer;
+      color: #CBD5E0; font-size: 18px; padding: 2px 6px;
+      border-radius: 6px; transition: color .15s, background .15s;
+      line-height: 1;
+    }
+    .btn-del:hover { color: #E53E3E; background: #FFF5F5; }
+
+    .empty-products td {
+      text-align: center; color: #A0AEC0;
+      font-style: italic; padding: 20px;
+    }
+
+    /* Botones */
+    .btn {
+      display: inline-flex; align-items: center; gap: 7px;
+      padding: 10px 20px; border-radius: 8px; font-size: 14px;
+      font-weight: 700; cursor: pointer; border: none;
+      transition: all .2s; white-space: nowrap;
+    }
+    .btn:disabled { opacity: .55; cursor: not-allowed; }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #0077B6, #023E8A);
+      color: #fff;
+      box-shadow: 0 2px 6px rgba(0,119,182,.35);
+    }
+    .btn-primary:hover:not(:disabled) {
+      box-shadow: 0 4px 12px rgba(0,119,182,.45);
+      transform: translateY(-1px);
+    }
+    .btn-add {
+      background: #E0F0FF; color: #0077B6;
+      border: 1.5px solid #90CAF9;
+    }
+    .btn-add:hover:not(:disabled) { background: #B3DAFF; }
+
+    .btn-clear {
+      background: #fff; color: #718096;
+      border: 1.5px solid #CBD5E0;
+    }
+    .btn-clear:hover:not(:disabled) { background: #F7FAFC; }
+
+    /* Footer de acciones */
+    .form-actions {
+      display: flex; gap: 10px;
+      justify-content: flex-end;
+      flex-wrap: wrap;
+    }
+
+    /* Mensajes */
+    .msg {
+      border-radius: 8px; padding: 12px 16px;
+      font-size: 14px; display: none; margin-top: 16px;
+      border-left: 4px solid;
+    }
+    .msg.visible { display: block; }
+    .msg.error   { background: #FFF5F5; border-color: #E53E3E; color: #C53030; }
+    .msg.success { background: #F0FFF4; border-color: #38A169; color: #276749; }
+
+    /* Spinner */
+    .spinner {
+      display: inline-block; width: 15px; height: 15px;
+      border: 2px solid rgba(255,255,255,.4);
+      border-top-color: #fff; border-radius: 50%;
+      animation: spin .6s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+  </style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-icon">🏥</div>
+  <div>
+    <h1>Solicitud de Compra</h1>
+    <p>Equimedica — Sistema de gestión de compras</p>
+  </div>
+</div>
+
+<div class="container">
+
+  <!-- Solicitante -->
+  <div class="card">
+    <div class="card-header">
+      <div class="card-header-icon icon-blue">👤</div>
+      <h2>Datos del solicitante</h2>
+    </div>
+    <div class="card-body">
+      <div class="grid-2">
+        <div class="field">
+          <label class="required" for="nombre">Nombre y apellido</label>
+          <select id="nombre" onchange="onEmpleadoChange()">
+            <option value="">— Seleccionar —</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="email">Email</label>
+          <input type="email" id="email" readonly placeholder="Se completa automáticamente">
+        </div>
+      </div>
+      <div class="grid-2" style="margin-top:14px;">
+        <div class="field">
+          <label for="sector">Sector</label>
+          <input type="text" id="sector" readonly placeholder="Se completa automáticamente">
+        </div>
+        <div class="field">
+          <label class="required" for="categoria">Categoría</label>
+          <select id="categoria">
+            <option value="">— Seleccionar —</option>
+          </select>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Proveedor -->
+  <div class="card">
+    <div class="card-header">
+      <div class="card-header-icon icon-teal">🏢</div>
+      <h2>Proveedor</h2>
+    </div>
+    <div class="card-body">
+      <div class="grid-2">
+        <div class="field">
+          <label class="required" for="proveedor">Proveedor</label>
+          <select id="proveedor">
+            <option value="">— Cargando… —</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="observaciones">Observaciones generales</label>
+          <textarea id="observaciones" placeholder="Información adicional sobre la solicitud…"></textarea>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Productos -->
+  <div class="card">
+    <div class="card-header">
+      <div class="card-header-icon icon-purple">📦</div>
+      <h2>Productos solicitados</h2>
+    </div>
+    <div class="card-body">
+      <div class="productos-bar">
+        <span id="productos-count">Sin productos agregados</span>
+        <button class="btn btn-add" onclick="agregarFila()">+ Agregar producto</button>
+      </div>
+
+      <!-- datalist para autocomplete -->
+      <datalist id="catalogo-list"></datalist>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th class="col-num">#</th>
+              <th class="col-desc">Descripción</th>
+              <th class="col-cod">Código</th>
+              <th class="col-cant">Cantidad</th>
+              <th class="col-precio">Precio unitario</th>
+              <th class="col-del"></th>
+            </tr>
+          </thead>
+          <tbody id="tbody"></tbody>
+        </table>
+      </div>
+
+      <div id="msgError"   class="msg error"></div>
+      <div id="msgSuccess" class="msg success"></div>
+
+      <div class="form-actions" style="margin-top:20px;">
+        <button class="btn btn-clear" onclick="limpiarFormulario()">Limpiar formulario</button>
+        <button class="btn btn-primary" id="btnEnviar" onclick="enviar()">
+          Enviar solicitud
+        </button>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /container -->
+
+<script>
+  let filaId = 0;
+  let catalogoData = [];
+  let empleadosData = [];
+
+  /* ──────────── Inicialización ──────────── */
+  window.onload = function () {
+    cargarEmpleados();
+    cargarCategorias();
+    cargarProveedores();
+    cargarCatalogo();
+    agregarFila();
+  };
+
+  function cargarEmpleados() {
+    google.script.run
+      .withSuccessHandler(function(lista) {
+        empleadosData = lista || [];
+        const sel = document.getElementById('nombre');
+        sel.innerHTML = '<option value="">— Seleccionar —</option>';
+        empleadosData.forEach(function(e, i) {
+          const opt = document.createElement('option');
+          opt.value = i;
+          opt.textContent = e.nombre;
+          sel.appendChild(opt);
+        });
+      })
+      .getEmpleadosParaForm();
+  }
+
+  function onEmpleadoChange() {
+    const idx = document.getElementById('nombre').value;
+    if (idx === '') {
+      document.getElementById('email').value  = '';
+      document.getElementById('sector').value = '';
+      return;
+    }
+    const emp = empleadosData[parseInt(idx)];
+    if (emp) {
+      document.getElementById('email').value  = emp.email;
+      document.getElementById('sector').value = emp.sector;
+    }
+  }
+
+  function cargarCategorias() {
+    google.script.run
+      .withSuccessHandler(function(cats) {
+        const sel = document.getElementById('categoria');
+        (cats || []).forEach(function(c) {
+          const opt = document.createElement('option');
+          opt.value = c; opt.textContent = c;
+          sel.appendChild(opt);
+        });
+      })
+      .getCategoriasParaForm();
+  }
+
+  function cargarProveedores() {
+    google.script.run
+      .withSuccessHandler(function(lista) {
+        const sel = document.getElementById('proveedor');
+        sel.innerHTML = '<option value="">— Seleccionar proveedor —</option>';
+        (lista || []).forEach(function(p) {
+          const opt = document.createElement('option');
+          opt.value = p.codigo ? (p.codigo + ' — ' + p.razonSocial) : p.razonSocial;
+          opt.textContent = opt.value;
+          sel.appendChild(opt);
+        });
+      })
+      .withFailureHandler(function() {
+        document.getElementById('proveedor').innerHTML = '<option value="">Error al cargar</option>';
+      })
+      .getProveedoresParaForm();
+  }
+
+  function cargarCatalogo() {
+    google.script.run
+      .withSuccessHandler(function(lista) {
+        catalogoData = lista || [];
+        const dl = document.getElementById('catalogo-list');
+        dl.innerHTML = '';
+        catalogoData.forEach(function(p) {
+          const opt = document.createElement('option');
+          opt.value = p.descripcion;
+          dl.appendChild(opt);
+        });
+      })
+      .getCatalogoParaForm();
+  }
+
+  /* ──────────── Tabla de productos ──────────── */
+  function agregarFila() {
+    const tbody = document.getElementById('tbody');
+    const empty = tbody.querySelector('.empty-products');
+    if (empty) empty.remove();
+
+    const id = ++filaId;
+    const num = tbody.querySelectorAll('tr:not(.empty-products)').length + 1;
+
+    const tr = document.createElement('tr');
+    tr.id = 'fila-' + id;
+    tr.innerHTML =
+      '<td class="col-num">' + num + '</td>' +
+      '<td class="col-desc">' +
+        '<input type="text" list="catalogo-list" id="desc-' + id + '" placeholder="Buscar o escribir…" ' +
+               'oninput="onDescInput(' + id + ')">' +
+      '</td>' +
+      '<td class="col-cod">' +
+        '<input type="text" id="cod-' + id + '" placeholder="Código">' +
+      '</td>' +
+      '<td class="col-cant">' +
+        '<input type="number" id="cant-' + id + '" placeholder="0" min="1" step="1">' +
+      '</td>' +
+      '<td class="col-precio">' +
+        '<input type="text" id="precio-' + id + '" placeholder="$ 0,00">' +
+      '</td>' +
+      '<td class="col-del">' +
+        '<button class="btn-del" onclick="eliminarFila(' + id + ')" title="Eliminar">✕</button>' +
+      '</td>';
+
+    tbody.appendChild(tr);
+    actualizarContador();
+    document.getElementById('desc-' + id).focus();
+  }
+
+  function onDescInput(id) {
+    const val = document.getElementById('desc-' + id).value;
+    const match = catalogoData.find(function(p) {
+      return p.descripcion.toLowerCase() === val.toLowerCase();
+    });
+    if (match) {
+      document.getElementById('cod-' + id).value = match.codigo;
+      // Auto-seleccionar categoría si coincide
+      const selCat = document.getElementById('categoria');
+      if (match.categoria) {
+        for (let i = 0; i < selCat.options.length; i++) {
+          if (selCat.options[i].value === match.categoria) {
+            selCat.selectedIndex = i;
+            break;
+          }
+        }
+      }
+    }
+  }
+
+  function eliminarFila(id) {
+    const tbody = document.getElementById('tbody');
+    const tr = document.getElementById('fila-' + id);
+    if (tr) tr.remove();
+    // Re-numerar
+    tbody.querySelectorAll('tr:not(.empty-products)').forEach(function(row, i) {
+      row.querySelector('.col-num').textContent = i + 1;
+    });
+    actualizarContador();
+  }
+
+  function actualizarContador() {
+    const tbody = document.getElementById('tbody');
+    const n = tbody.querySelectorAll('tr:not(.empty-products)').length;
+    const span = document.getElementById('productos-count');
+    if (n === 0) {
+      span.textContent = 'Sin productos agregados';
+      const tr = document.createElement('tr');
+      tr.className = 'empty-products';
+      tr.innerHTML = '<td colspan="6">Agregue al menos un producto usando el botón de arriba.</td>';
+      tbody.appendChild(tr);
+    } else {
+      span.textContent = n === 1 ? '1 producto' : n + ' productos';
+    }
+  }
+
+  function obtenerItems() {
+    const tbody = document.getElementById('tbody');
+    const items = [];
+    tbody.querySelectorAll('tr:not(.empty-products)').forEach(function(tr) {
+      const m = tr.id.match(/fila-(\d+)/);
+      if (!m) return;
+      const id = m[1];
+      items.push({
+        descripcion: (document.getElementById('desc-'   + id) || {}).value || '',
+        codigo:      (document.getElementById('cod-'    + id) || {}).value || '',
+        cantidad:    (document.getElementById('cant-'   + id) || {}).value || '',
+        precio:      (document.getElementById('precio-' + id) || {}).value || ''
+      });
+    });
+    return items;
+  }
+
+  /* ──────────── Validación ──────────── */
+  function validar() {
+    const idxEmp    = document.getElementById('nombre').value;
+    const email     = document.getElementById('email').value.trim();
+    const categoria = document.getElementById('categoria').value;
+    const proveedor = document.getElementById('proveedor').value;
+    const items     = obtenerItems();
+
+    if (!idxEmp || !email) return 'Seleccione el solicitante.';
+    if (!categoria)        return 'Seleccione una categoría.';
+    if (!proveedor)        return 'Seleccione un proveedor.';
+    if (items.length === 0) return 'Agregue al menos un producto.';
+
+    for (let i = 0; i < items.length; i++) {
+      if (!items[i].descripcion.trim()) return 'Ingrese la descripción del producto ' + (i + 1) + '.';
+      if (!items[i].cantidad)           return 'Ingrese la cantidad del producto ' + (i + 1) + '.';
+    }
+    return null;
+  }
+
+  /* ──────────── Envío ──────────── */
+  function enviar() {
+    ocultarMensajes();
+    const error = validar();
+    if (error) { mostrarError(error); return; }
+
+    const idxEmp = document.getElementById('nombre').value;
+    const emp    = empleadosData[parseInt(idxEmp)];
+
+    const btn = document.getElementById('btnEnviar');
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spinner"></span> Enviando…';
+
+    const payload = {
+      nombre:        emp.nombre,
+      email:         emp.email,
+      sector:        emp.sector,
+      categoria:     document.getElementById('categoria').value,
+      proveedorStr:  document.getElementById('proveedor').value,
+      observaciones: document.getElementById('observaciones').value.trim(),
+      items:         obtenerItems()
+    };
+
+    google.script.run
+      .withSuccessHandler(function(res) {
+        btn.disabled = false;
+        btn.innerHTML = 'Enviar solicitud';
+        if (res.success) {
+          mostrarExito('✓ Solicitud enviada. ID: <strong>' + res.idSolicitud + '</strong>. Se notificó a su supervisor.');
+          limpiarFormulario();
+        } else {
+          mostrarError('Error: ' + (res.message || 'intente nuevamente.'));
+        }
+      })
+      .withFailureHandler(function(err) {
+        btn.disabled = false;
+        btn.innerHTML = 'Enviar solicitud';
+        mostrarError('Error inesperado: ' + (err.message || err));
+      })
+      .submitSolicitud(payload);
+  }
+
+  /* ──────────── UI helpers ──────────── */
+  function limpiarFormulario() {
+    document.getElementById('nombre').selectedIndex    = 0;
+    document.getElementById('email').value             = '';
+    document.getElementById('sector').value            = '';
+    document.getElementById('categoria').selectedIndex = 0;
+    document.getElementById('proveedor').selectedIndex = 0;
+    document.getElementById('observaciones').value     = '';
+    document.getElementById('tbody').innerHTML = '';
+    filaId = 0;
+    agregarFila();
+    ocultarMensajes();
+  }
+
+  function mostrarError(msg) {
+    const el = document.getElementById('msgError');
+    el.innerHTML = msg; el.classList.add('visible');
+    el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+
+  function mostrarExito(msg) {
+    const el = document.getElementById('msgSuccess');
+    el.innerHTML = msg; el.classList.add('visible');
+    el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+
+  function ocultarMensajes() {
+    document.getElementById('msgError').classList.remove('visible');
+    document.getElementById('msgSuccess').classList.remove('visible');
+  }
+</script>
+</body>
+</html>

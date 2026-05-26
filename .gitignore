@@ -1,0 +1,8 @@
+# clasp credentials (contiene IDs sensibles del proyecto)
+.clasp.json
+
+# Claude Code
+.claude/
+
+# macOS
+.DS_Store
